@@ -1,83 +1,159 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="ru">
   <head>
-    <meta charset="utf-8">
-    <title>DataBase</title>
-    <link rel="stylesheet" href="./css/style.css">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Поступления · Склад</title>
+    <link rel="stylesheet" href="./css/style.css" />
   </head>
   <body>
-    <div class="app">
-      <!-- Create control panel block -->
-      <div class="control-panel">
-        <div class="filter-wrap" >
-          <select class="control-filter" id="filter">
-            <option value="Все">все</option>
-            <optgroup label="Поставщик" style="background-color:rgb(221, 243, 221)">
-              <option value="BMW">Bmw</option>
-              <option value="AUDI">Audi</option>
-              <option value="LADA">Lada</option>
-            </optgroup>
-            <optgroup label="Склад" style="background-color:rgb(240, 240, 215)">
-              <option value="Основной">Основной</option>
-              <option value="Запасной">Запасной</option>
-            </optgroup>
-            <optgroup label="Товар" style="background-color:rgb(224, 246, 247)">
-              <option value="Двигатель">Двигатель</option>
-              <option value="Свечи">Свечи</option>
-              <option value="Катушка">Катушка</option>
-            </optgroup>
+    <header>
+      <div class="wrap bar">
+        <strong><i data-lucide="boxes"></i>Склад</strong>
+        <span id="status">Подключение…</span>
+        <button id="theme" aria-label="Сменить тему" title="Сменить тему">
+          <i data-lucide="moon"></i>
+        </button>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="bar title">
+        <h1>Поступления</h1>
+        <div class="actions">
+          <button id="import"><i data-lucide="upload"></i>Импорт</button>
+          <input hidden id="file" type="file" accept=".csv,text/csv" />
+          <button id="export"><i data-lucide="download"></i>Экспорт</button>
+          <button id="print" aria-label="Печать" title="Печать">
+            <i data-lucide="printer"></i>
+          </button>
+          <button class="primary" id="add">
+            <i data-lucide="plus"></i>Добавить
+          </button>
+        </div>
+      </div>
+      <section class="stats" aria-label="Итоги по выборке">
+        <article>
+          <i data-lucide="clipboard-list"></i>
+          <div>Поступлений<b id="count">—</b></div>
+        </article>
+        <article>
+          <i data-lucide="package"></i>
+          <div>Количество товаров<b id="units">—</b></div>
+        </article>
+        <article>
+          <i data-lucide="wallet"></i>
+          <div>Общая сумма<b id="sum">—</b></div>
+        </article>
+      </section>
+      <section class="panel">
+        <form id="filters">
+          <label class="search"
+            ><i data-lucide="search"></i
+            ><input
+              aria-label="Поиск"
+              type="search"
+              placeholder="Поиск по таблице…"
+              name="query"
+          /></label>
+          <select aria-label="Поставщик" name="provider">
+            <option value="">Все поставщики</option>
           </select>
+          <select aria-label="Склад" name="warehouse">
+            <option value="">Все склады</option>
+          </select>
+          <select aria-label="Товар" name="product">
+            <option value="">Все товары</option>
+          </select>
+          <button
+            type="button"
+            id="resetFilters"
+            title="Сбросить фильтры"
+            aria-label="Сбросить фильтры"
+          >
+            <i data-lucide="rotate-ccw"></i>
+          </button>
+        </form>
+        <div class="scroll">
+          <table aria-label="Поступления">
+            <thead>
+              <tr></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
         </div>
-        <!-- Create table search block-->
-        <div class="search-wrap">
-          <input class="control-search" type="text" placeholder="Что ищем?" id="search-text" onkeyup="tableSearch()">
+        <div id="empty" hidden>
+          <i data-lucide="package-open"></i>
+          <h2></h2>
+          <p></p>
+          <button id="sample"></button>
         </div>
-        <!-- Create button for print -->
-        <div class="btn-print-wrap">
-          <input class="control-btn-print" type="button" onclick="printDiv('table-print-area')" value="Печать">
+        <footer class="bar">
+          <span id="range"></span
+          ><select id="size" aria-label="Строк на странице">
+            <option value="10">По 10</option>
+            <option value="25">По 25</option>
+            <option value="50">По 50</option>
+          </select>
+          <button id="prev" aria-label="Назад">
+            <i data-lucide="chevron-left"></i></button
+          ><span id="page"></span
+          ><button id="next" aria-label="Вперёд">
+            <i data-lucide="chevron-right"></i>
+          </button>
+        </footer>
+      </section>
+      <div class="bar demo-actions">
+        <button id="moreDemo" hidden></button>
+        <button id="clear"><i data-lucide="trash-2"></i>Очистить базу</button>
+      </div>
+    </main>
+    <dialog aria-labelledby="heading">
+      <form id="editor">
+        <h2 id="heading"></h2>
+        <label
+          >Дата поступления<input
+            name="date"
+            type="date"
+            min="1990-01-01"
+            max="2030-12-31"
+            required
+        /></label>
+        <label
+          >Поставщик<input name="provider" required maxlength="120"
+        /></label>
+        <label>Склад<input name="warehouse" required maxlength="120" /></label>
+        <label>Товар<input name="product" required maxlength="120" /></label>
+        <label
+          >Количество, шт.<input
+            name="quantity"
+            type="number"
+            min="1"
+            step="1"
+            required
+        /></label>
+        <label
+          >Цена за единицу, ₽<input
+            name="price"
+            type="number"
+            min="0"
+            step="0.01"
+            required
+        /></label>
+        <label
+          >Сумма, ₽<input
+            name="total"
+            type="number"
+            min="0"
+            step="0.01"
+            required
+        /></label>
+        <div class="actions">
+          <button type="button" id="cancel">Отмена</button
+          ><button class="primary">Сохранить</button>
         </div>
-        <!-- Create button for add defauls rows block -->
-        <div class="addDefaultRows-wrap" id="addDefaultWrap">
-          <div><input class="control-addDefaultRows" type="button" id="addDefault" value="Заполнить по умолчанию"></div>
-        </div>
-      </div>
-
-      <!-- Create form block -->
-      <div class="add-block" id="add-block-items">
-        <div class="add-block-item"><h3>Хотите добавить строку?</h3></div>
-        <div><input type="date" data-rule="date" id="add-date" placeholder="дд.мм.гг" min="1990-01-01" max="2030-12-31"></div>
-        <div><input type="text" data-rule="text" id="add-nameOfProvider" placeholder="Наименование поставщика"></div>
-        <div><input type="text" data-rule="text" id="add-warehouse" placeholder="Склад приемки"></div>
-        <div><input type="text" data-rule="text" id="add-nameOfProduct" placeholder="Наименование товара"></div>
-        <div><input type="number" data-rule="number" id="add-quantity" placeholder="Количество"></div>
-        <div><input type="number" data-rule="number" id="add-total" placeholder="Сумма"></div>
-        <div><input type="button" style="height: 34px;" id="add" value="+"></div>
-      </div>
-        <!-- create wrapper for print-->
-      <div id="table-print-area">
-                <!-- Create head of table block-->
-        <div class="caption-table">
-          <div>№</div>
-              <div>Дата</div>
-                <div>Наименование поставщика</div>
-                  <div>Склад приемки</div>
-                <div>Наименование товара</div>
-              <div>Количество (шт)</div>
-            <div>Сумма (руб)</div>
-        </div>
-                <!-- Create table block-->
-        <div id="id-table-block" class="table-block">
-            <div  class="table" ></div>
-          </div>
-      </div>
-      </div>
-          <!-- create button clear block -->
-      <div class="clear-btn-block">
-        <button id="btnClear">Очистить базу</button>
-      </div>
-    </div>
-    <script src="./js/app.js"></script>
-    <script src="./js/database.js"></script>
-    <script src="./js/main.js"></script>
+      </form>
+    </dialog>
+    <div id="notice" role="status" hidden></div>
+    <script type="module" src="./src/main.js"></script>
   </body>
 </html>
