@@ -1,0 +1,21 @@
+{
+  "name": "warehouse-receipts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build --base=./",
+    "test": "vitest run",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "^6.2.9",
+    "prettier": "^3.10.3",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "lucide": "^1.93.0",
+    "papaparse": "^5.7.2"
+  }
+}
